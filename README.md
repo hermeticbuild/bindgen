@@ -15,13 +15,19 @@ bazel build //:for_all_platforms
 
 `.github/workflows/build_release.sh` builds with remote execution and writes six
 maximum-compression `.tar.zst` archives plus `SHA256.txt`. Each archive contains
-one executable named `bindgen` or `bindgen.exe`.
+one executable named `bindgen` or `bindgen.exe`, and Clang's builtin headers in
+`lib/clang/23/include`.
 
 ## Use
 
 The executables do not include target headers or a sysroot. Pass the selected
 C/C++ toolchain's Clang arguments and, when no separate Clang executable is
 available, `--no-include-path-detection`.
+
+libclang finds its builtin headers (`stddef.h`, `stdint.h`, `immintrin.h`, ...)
+only through `-resource-dir`. Pass `-resource-dir=<archive>/lib/clang/23` to use
+the bundled ones, which match the embedded libclang. Headers from a different
+Clang version can fail to parse.
 
 ## Release
 
